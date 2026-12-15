@@ -1,4 +1,4 @@
-# Search · Suggestions — spec (v7.1)
+# Search · Suggestions — spec (v7.2)
 
 Mirror of the claude.ai project doc `claude/search-suggestions-spec.md` (project «Presentation»), adapted to this
 repo's layout. Keep both in sync when behaviour changes (bump the version, say what the user asked for).
@@ -94,7 +94,8 @@ starts collapsed. Choices persist in `localStorage['search-opts']` (try/catch).
 
 ## Header — floating, with a scroll-edge glass
 - Header (status bar + search row, `--hdr` = 116) floats; every page scrolls underneath and is padded by `--hdr`.
-- **Top fade:** `.topfade`, linear white 100 % → 0, height `--hdr` + 12.
+- **Top fade (v7.2, user: "a bit more fade at the top so the search input reads better on scroll"):** `.topfade`,
+  height `--hdr` + 36: solid white down to the field's bottom edge (`--hdr` − 12), then an eased fall-off to 0.
 - **Scroll-edge glass:** white 90 % + blur 24, fades in once content passes under. Typing: `.topglass`. Idle: none.
   Results: the tab bar's `::before` (top at −`--hdr`).
 - **Search Input**: 52 tall pill, 1px #D6D6D6, inner light, fill #F5F5F5 80 % + blur 5, no shadows. Placeholder

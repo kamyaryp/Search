@@ -404,8 +404,12 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .tb-track .tabs { transition: opacity .16s linear; }
 
 /* a subtle white fade at the very top so the app bar always has a soft ground (the status bar over content) */
-.topfade { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--hdr) + 12px); z-index: 5; pointer-events: none;
-  background: linear-gradient(180deg, #fff 0%, rgba(255, 255, 255, 0) 100%); }
+.topfade { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--hdr) + 36px); z-index: 5; pointer-events: none;
+  /* v7.2 (user: fade stronger so the search field reads on scroll): solid white down to the field's bottom edge
+     (--hdr − 12), then an eased fall-off over the next 48px (no visible band) */
+  background: linear-gradient(180deg, #fff 0, #fff calc(var(--hdr) - 12px), rgba(255,255,255,.9) calc(var(--hdr) - 2px),
+    rgba(255,255,255,.7) calc(var(--hdr) + 8px), rgba(255,255,255,.45) calc(var(--hdr) + 17px),
+    rgba(255,255,255,.2) calc(var(--hdr) + 26px), rgba(255,255,255,0) 100%); }
 /* the aisle chips simply scroll away under the pinned tabs */
 .aisle {
   flex: none; height: 44px; padding: 0 7px; border-radius: 999px;
