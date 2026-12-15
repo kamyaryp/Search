@@ -7,7 +7,7 @@
 
 Inlined: the Digikala font, the css-var images, icons, the production data (data/data.json), the inline
 product / logo thumbnails (data/imgs.json), the idle page's photos (data/idle.json), orb.js and app.js."""
-import base64, json, pathlib, re, sys
+import base64, json, pathlib, re, sys, urllib.parse
 
 root = pathlib.Path(__file__).resolve().parent.parent
 src, data = root / 'src', root / 'data'
@@ -42,6 +42,10 @@ def build():
     page = text(src / 'page.html')
     page = re.sub(r'\{\{ICON:([\w-]+)\}\}', lambda m: FI[m.group(1)], page)
     page = page.replace('{{EMPTY}}', b64(fig / 'empty-cart.webp', 'image/webp'))
+    # favicon + touch icons: the same Jet smile as the address prototype (kamyaryp.github.io/address)
+    ico = src / 'assets' / 'icon'
+    page = (page.replace('{{FAV_SVG}}', 'data:image/svg+xml,' + urllib.parse.quote(text(ico / 'fav.svg').strip()))
+                .replace('{{ICON192}}', b64(ico / 'icon192.png', 'image/png')).replace('{{ICON180}}', b64(ico / 'apple180.png', 'image/png')))
     for k, v in (('{{CSS}}', css), ('{{PREV}}', prev), ('{{CATS}}', grid), ('{{SCRIPTS}}', scripts)):
         assert page.count(k) == 1, k
         page = page.replace(k, v)

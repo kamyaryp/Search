@@ -121,13 +121,13 @@
     if (kind === 'prod') {
       var p = D.products[v];
       b.dataset.t = p[0];
-      b.innerHTML = '<span class="txt"><b></b><i></i></span><span class="pimg">' + (I[p[6]] ? '<img alt="" src="' + I[p[6]] + '">' : '') + '</span>';
+      b.innerHTML = '<span class="pimg">' + (I[p[6]] ? '<img alt="" src="' + I[p[6]] + '">' : '') + '</span><span class="txt"><b></b><i></i></span>';   /* RTL: picture first = on the right */
       b.querySelector('b').textContent = fa(p[0]);
       b.querySelector('i').textContent = p[2] ? 'قفسه ' + p[2] : (D.shops[p[1]] || {}).t || '';
     } else {
       var sh = D.shops[v];
       b.dataset.t = sh.t;
-      b.innerHTML = '<span class="txt"><b></b></span><span class="slogo">' + (sh.logo != null && I[sh.logo] ? '<img alt="" src="' + I[sh.logo] + '">' : ICONS.fig['storefront-fill']) + '</span>';
+      b.innerHTML = '<span class="slogo">' + (sh.logo != null && I[sh.logo] ? '<img alt="" src="' + I[sh.logo] + '">' : ICONS.fig['storefront-fill']) + '</span><span class="txt"><b></b></span>';
       b.querySelector('b').textContent = fa(sh.t);
     }
     return b;
@@ -622,6 +622,7 @@
     R.shops = shops;
     shops.forEach(function (si, k) { storesEl.appendChild(storeNode(si, by[si], k % 2 === 1)); });
     nf.hidden = false;
+    nf.classList.toggle('after-terra', shops.length % 2 === 0);   /* last carousel is terra → one ground, no seam */
     if (animate && !reduced) [].forEach.call(storesEl.children, function (el, k) {
       if (k > 3) return;
       rise(el, k * .06, 16, .5, .85);                          /* a filter change: the carousels re-settle, shorter */
@@ -752,7 +753,7 @@
     var s = DATA.shops[si];
     var b = document.createElement('button');
     b.className = 'vcard'; b.dataset.q = s.t;
-    b.innerHTML = '<div class="store-info"><h3></h3><div class="meta">' + shopMeta(s) + '</div></div><div class="store-ava">' + shopLogo(s) + '</div>';
+    b.innerHTML = '<div class="store-ava">' + shopLogo(s) + '</div><div class="store-info"><h3></h3><div class="meta">' + shopMeta(s) + '</div></div>';   /* RTL: logo on the right (4268:2085) */
     b.querySelector('h3').textContent = fa(s.t);
     return b;
   }

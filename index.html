@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Search · Suggestions</title>
+<meta name="apple-mobile-web-app-title" content="Search">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%20fill%3D%22none%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%0A%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%228%22%20fill%3D%22%23ED1944%22/%3E%0A%3Cpath%20d%3D%22M31.8359%2019.8042C29.031%2023.2215%2024.7644%2025.3943%2020.004%2025.3943C15.2436%2025.3943%2010.9967%2023.2215%208.17208%2019.8042C7.91529%2019.5079%207.9548%2019.0536%208.23133%2018.7771L10.2659%2016.7426C10.4634%2016.545%2010.7794%2016.5648%2010.9572%2016.7821C12.9522%2019.3894%2016.2707%2021.1079%2020.004%2021.1079C23.7373%2021.1079%2027.0557%2019.3894%2029.0508%2016.7821C29.2088%2016.5648%2029.5446%2016.545%2029.7421%2016.7426L31.7766%2018.7771C32.0532%2019.0536%2032.0729%2019.5079%2031.8359%2019.8042Z%22%20fill%3D%22white%22/%3E%0A%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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Xo86e7p38Ty1ajLjXPQ4VxnHTiT+8K72xz1WTPxtrUOW2XH0kMtLPN+42zN3plzh3Ge0rmd+cEZr2q9t2W2ePCtwDLsMkzh6SOUlnrlV6pcrlamfc+a7G6yEZhxq0fce0nccyKAXmwMx3OLowb0eZUqFMmOScvt45Qvj7P2UqXUpYhw7YfzzA6P5qHHwfSueSZ/NHLhhG8c1pNJCuWKMfMtNcnmpNLpEKi2UCnIHcgeaFetMfnIxef5C8vQ588z5ZOs5o+WUS77tL90+K3H0zaNKeTk8J8BVhakqz/IxxqyuBNM0SzesyzHrYoeV0ERPKUyGnCpIE01PfnSBfXRB9Bwu5bpL9uAeiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANIiANI/wPnATYlRdPs7gAAAABJRU5ErkJggg==">
+<title>Search</title>
 <style>/* Search · Suggestions — Figma Kamyar · 657:914 (390 × 844) */
 @font-face {
   font-family: "Digikala";
@@ -582,6 +586,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .nf::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: #fff;
   -webkit-mask: var(--wave) repeat-x 175.24px -1.56px / 39.52px 4.56px; mask: var(--wave) repeat-x 175.24px -1.56px / 39.52px 4.56px; }
 .nf:not([hidden]) ~ .res-more { background: #f6f4f1; }
+/* the last carousel is terra too: no white scallops between two terra grounds (they read as a broken seam) */
+.nf.after-terra { padding-top: 12px; }
+.nf.after-terra::before, .stores > .store.terra:last-child::after { display: none; }
 .nf-bot { position: relative; width: 72px; height: 72px; flex: none; }
 .nf-host { position: absolute; left: -24px; top: -24px; width: 120px; height: 120px; }       /* the engine's ball = 60 % of its host */
 .nf-say { position: relative; width: 176px; margin-top: 22px; padding: 12px 12px 12px; background: #fff; border-radius: 20px;
@@ -1983,13 +1990,13 @@ function createOrb(host, opts = {}) {
     if (kind === 'prod') {
       var p = D.products[v];
       b.dataset.t = p[0];
-      b.innerHTML = '<span class="txt"><b></b><i></i></span><span class="pimg">' + (I[p[6]] ? '<img alt="" src="' + I[p[6]] + '">' : '') + '</span>';
+      b.innerHTML = '<span class="pimg">' + (I[p[6]] ? '<img alt="" src="' + I[p[6]] + '">' : '') + '</span><span class="txt"><b></b><i></i></span>';   /* RTL: picture first = on the right */
       b.querySelector('b').textContent = fa(p[0]);
       b.querySelector('i').textContent = p[2] ? 'قفسه ' + p[2] : (D.shops[p[1]] || {}).t || '';
     } else {
       var sh = D.shops[v];
       b.dataset.t = sh.t;
-      b.innerHTML = '<span class="txt"><b></b></span><span class="slogo">' + (sh.logo != null && I[sh.logo] ? '<img alt="" src="' + I[sh.logo] + '">' : ICONS.fig['storefront-fill']) + '</span>';
+      b.innerHTML = '<span class="slogo">' + (sh.logo != null && I[sh.logo] ? '<img alt="" src="' + I[sh.logo] + '">' : ICONS.fig['storefront-fill']) + '</span><span class="txt"><b></b></span>';
       b.querySelector('b').textContent = fa(sh.t);
     }
     return b;
@@ -2484,6 +2491,7 @@ function createOrb(host, opts = {}) {
     R.shops = shops;
     shops.forEach(function (si, k) { storesEl.appendChild(storeNode(si, by[si], k % 2 === 1)); });
     nf.hidden = false;
+    nf.classList.toggle('after-terra', shops.length % 2 === 0);   /* last carousel is terra → one ground, no seam */
     if (animate && !reduced) [].forEach.call(storesEl.children, function (el, k) {
       if (k > 3) return;
       rise(el, k * .06, 16, .5, .85);                          /* a filter change: the carousels re-settle, shorter */
@@ -2614,7 +2622,7 @@ function createOrb(host, opts = {}) {
     var s = DATA.shops[si];
     var b = document.createElement('button');
     b.className = 'vcard'; b.dataset.q = s.t;
-    b.innerHTML = '<div class="store-info"><h3></h3><div class="meta">' + shopMeta(s) + '</div></div><div class="store-ava">' + shopLogo(s) + '</div>';
+    b.innerHTML = '<div class="store-ava">' + shopLogo(s) + '</div><div class="store-info"><h3></h3><div class="meta">' + shopMeta(s) + '</div></div>';   /* RTL: logo on the right (4268:2085) */
     b.querySelector('h3').textContent = fa(s.t);
     return b;
   }

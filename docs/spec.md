@@ -1,4 +1,4 @@
-# Search · Suggestions — spec (v7.0)
+# Search · Suggestions — spec (v7.1)
 
 Mirror of the claude.ai project doc `claude/search-suggestions-spec.md` (project «Presentation»), adapted to this
 repo's layout. Keep both in sync when behaviour changes (bump the version, say what the user asked for).
@@ -28,6 +28,12 @@ template; aisle pictures 168px webp; the empty-cart picture). Where v7.0 differs
 - **No Results:** centred empty-cart picture (87px) + «کالایی پیدا نشد. با نام دیگری جست‌وجو کنید.» (15/24 #525252);
   no tabs, no end card.
 - **Aisle chips** under the tabs aren't in the new file: hidden by default, back with Options › Aisle chips.
+- **v7.1 (user: "wave bug", "thumbnails should be on the right", review the UI again, add a favicon and the title
+  «Search» like kamyaryp.github.io/address):** suggestion rows and vendor cards put the picture / logo first, on the
+  right (RTL). When the last carousel is terra, the end card continues its ground with no scallops in between (two terra
+  grounds with white scallops read as a broken seam). The Figma frames don't agree on waves (Results/All flat,
+  Results/Supermarket wavy bottom), so the Wave patterns option stays on. Tab title «Search»; favicon + touch icons =
+  the address prototype's Jet smile (`src/assets/icon/`).
 
 Older Figma states (file `Nq6IgbOViLtD5J3IT4MEEF`, «Kamyar»), kept for what v7.0 doesn't cover:
 - idle: **657:914** ("search - suggestions - compact history chips & categories", 390 × 844);
