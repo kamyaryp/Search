@@ -348,6 +348,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   opacity: 0; visibility: hidden;                          /* the surface only fades; its parts build in (app.js enterResults) */
   transition: opacity .18s var(--ease-io), visibility 0s .18s;
 }
+/* v7.3 (user: "its bottom shouldn't turn white"): the elastic overscroll (Safari, trackpads) shows the scroller's own
+   background under the end card — terra in the lower half, white in the upper (every section paints its own ground) */
+.phone:not(.empty) .results { background: linear-gradient(180deg, var(--surface-primary) 50%, #f6f4f1 50%); }
 .results::-webkit-scrollbar, .tabs::-webkit-scrollbar, .aisles::-webkit-scrollbar, .cards::-webkit-scrollbar { display: none; }
 .show-results .results { opacity: 1; visibility: visible; transition: opacity .18s var(--ease-io), visibility 0s; }
 .show-results .content, .show-results .suggest { opacity: 0; visibility: hidden; transform: none; transition: opacity .14s var(--ease-io), visibility 0s .2s; }   /* the page you left dissolves under the results */

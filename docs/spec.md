@@ -1,4 +1,4 @@
-# Search · Suggestions — spec (v7.2)
+# Search · Suggestions — spec (v7.3)
 
 Mirror of the claude.ai project doc `claude/search-suggestions-spec.md` (project «Presentation»), adapted to this
 repo's layout. Keep both in sync when behaviour changes (bump the version, say what the user asked for).
@@ -141,6 +141,8 @@ apart, logo pops, first 4 cards follow 35 ms apart. Filter change: shorter rise.
   on top — products `h_400,w_400/format,webp/quality,q_80`, logos `h_200,w_200/format,webp/quality,q_80` —
   `loading=lazy`, `referrerpolicy=no-referrer`, fading in (0.28 s). Offline: the thumbnail stays.
   Product path `p[8]`, logo path `shop.lr`, CDN root `DATA.cdn`.
+- **Overscroll (v7.3, user: "its bottom shouldn't turn white"):** the results scroller's own background is white in its
+  upper half and terra in its lower half, so the elastic bounce under the end card stays terra (white in the empty state).
 - Counter = the design-system Counter (float). End card «چیزی که میخواستی رو پیدا نکردی؟» + «جستجوی هوشمند» (→ jet-it)
   with the hand-off above when the bot option is on.
 
