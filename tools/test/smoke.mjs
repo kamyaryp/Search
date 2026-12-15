@@ -1,6 +1,7 @@
 // Smoke test for index.html — run: npm test  (or: node tools/test/smoke.mjs [path/to/index.html])
 // Needs Playwright + Chromium (`npm i` then `npx playwright install chromium`). WebGL (the orb) runs on SwiftShader.
-// Checks: idle page from production, production typing suggestions, results (tabs / aisles / carousels), the tab
+// Checks: idle page (aisle grid), production typing suggestions (query chips, product rows), results (tabs / carousels /
+// vendor band / empty state), the tab
 // bar's scroll-linked hide, and the assistant-bot hand-off into the end card (and back). Screenshots → tools/test/out/.
 import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
@@ -23,15 +24,16 @@ const shot = (n) => p.screenshot({ path: path.join(out, n + '.png'), clip: { x: 
 
 console.log('idle');
 ok(await p.$$eval('.rail .product', (e) => e.length) >= 12, 'previous purchases are production products');
-ok(await p.$$eval('.grid .cat', (e) => e.length) === 10, '10 best-selling categories');
+ok(await p.$$eval('.cat-grid .cat img', (e) => e.length) === 16, '16 supermarket aisles with their Figma pictures');
 await shot('idle');
 
 console.log('typing (production autocomplete)');
 for (const [q, want] of [['پن', 'پنیر'], ['دستمال', 'دستمال کاغذی']]) {
   await p.evaluate((q) => { SEARCH.setOpen(true); SEARCH.setQuery(q); }, q); await p.waitForTimeout(400);
-  const rows = await p.$$eval('.suggest .row .txt', (e) => e.map((x) => x.textContent));
+  const rows = await p.$$eval('.suggest .qchip', (e) => e.map((x) => x.textContent.trim()));
   ok(rows.includes(want), `«${q}» suggests «${want}» (${rows.slice(0, 6).join(' | ')})`);
 }
+ok(await p.$$eval('.suggest .row .pimg', (e) => e.length) >= 1, 'product rows with photos');
 await shot('typing');
 
 console.log('results');
@@ -40,7 +42,12 @@ for (const q of ['ماست', 'لبنیات و بستنی', 'پودر لباسش�
   const [tabs, stores, cards] = await p.evaluate(() => [document.querySelectorAll('.tab').length, document.querySelectorAll('.store').length, document.querySelectorAll('.card').length]);
   ok(tabs >= 2 && stores >= 1 && cards >= 1, `«${q}»: ${tabs} tabs, ${stores} carousels, ${cards} cards`);
 }
+await p.evaluate(() => { SEARCH.setQuery('سوپرمارکت'); SEARCH.submit(); }); await p.waitForTimeout(900);
+ok(await p.$$eval('.vmatch .vcard', (e) => e.length) >= 1, 'a shop-name query shows the vendor-match band');
+await p.evaluate(() => { SEARCH.setQuery('hjgjygbjgj'); SEARCH.submit(); }); await p.waitForTimeout(900);
+ok(await p.evaluate(() => !document.querySelector('.noresult').hidden && !document.querySelector('.store')), 'nonsense shows the empty state');
 await p.evaluate(() => { SEARCH.setQuery('ماست'); SEARCH.submit(); }); await p.waitForTimeout(1200);
+ok(await p.evaluate(() => document.querySelector('.noresult').hidden), 'empty state goes with results');
 await shot('results');
 
 console.log('tabs hide on scroll down, come back on scroll up');

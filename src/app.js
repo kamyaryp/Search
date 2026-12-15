@@ -87,41 +87,71 @@
     for (var L = n.length; L >= 1; L--) {
       var e = AC[n.slice(0, L)]; if (!e) continue;
       var kw = L === n.length ? e[0] : e[0].filter(function (k) { return k.indexOf(n) === 0 || (' ' + k).indexOf(' ' + n) >= 0; });
-      var sh = e[1].map(function (i) { return window.DATA.shops[i].t; });
-      if (L !== n.length) sh = sh.filter(function (t) { return norm(t).indexOf(n) >= 0; });
+      var sh = e[1].slice();
+      if (L !== n.length) sh = sh.filter(function (i) { return norm(window.DATA.shops[i].t).indexOf(n) >= 0; });
       return { k: kw, s: sh, exact: L === n.length };
     }
     return null;
   }
+  /* Figma «Search / Autocomplete» (4268:1868): a row of query chips (history matches, then production autocomplete
+     keywords, then the local catalog), up to 4 product rows (captured production products that match, with their
+     shelf), and up to 2 vendor rows (production autocomplete shops, else shops whose name matches) */
   function model(q) {
     var hist = matches(HISTORY, q, 2, []);
     var a = acFor(q);
-    var sugg = a && a.k.length ? a.k.filter(function (k) { return hist.indexOf(k) < 0; }).slice(0, 4) : matches(CATALOG, q, 4, hist);
-    var store = a && (a.exact || a.s.length) ? a.s.slice(0, 2) : matches(STORES, q, 2, []);
-    if (!hist.length && !sugg.length && !store.length && norm(q)) sugg = [q.trim()];
-    return { hist: hist, sugg: sugg, store: store };
+    var chips = hist.slice();
+    (a && a.k.length ? a.k : []).forEach(function (k) { if (chips.indexOf(k) < 0) chips.push(k); });
+    if (chips.length < 6) matches(CATALOG, q, 8, chips).forEach(function (k) { if (chips.indexOf(k) < 0) chips.push(k); });
+    chips = chips.slice(0, 8);
+    var store = a && a.s.length ? a.s.slice(0, 2) : typeof vendorsFor === 'function' ? vendorsFor(q).slice(0, 2) : [];
+    var prods = typeof prodFor === 'function' ? prodFor(q, 4) : [];
+    if (!chips.length && !prods.length && !store.length && norm(q)) chips = [q.trim()];
+    return { chips: chips, prods: prods, store: store };
   }
 
   /* ---------------- the suggestion list (keyed, FLIP-animated) ---------------- */
-  function rowNode(kind, text) {
+  var qchips = document.createElement('div');
+  qchips.className = 'qchips'; qchips.dataset.k = 'qc|';
+  function rowNode(kind, v) {
     var b = document.createElement('div');
     b.className = 'row ' + (kind === 'store' ? 'shop' : kind);   /* not «store»: that's the results carousel's class */
     b.setAttribute('role', 'button');
-    b.dataset.k = kind + '|' + text;
-    b.dataset.t = text;
-    b.innerHTML = '<span class="ico">' + (kind === 'hist' ? ICONS.clock : kind === 'store' ? ICONS.store : ICONS.search) + '</span>' +
-      '<span class="txt"></span>' + (kind === 'hist' ? '<button class="del" aria-label="حذف از تاریخچه">' + ICONS.trash + '</button>' : '');
-    b.querySelector('.txt').textContent = text;
+    b.dataset.k = kind + '|' + v;
+    var D = window.DATA, I = window.IMGS || [];
+    if (kind === 'prod') {
+      var p = D.products[v];
+      b.dataset.t = p[0];
+      b.innerHTML = '<span class="txt"><b></b><i></i></span><span class="pimg">' + (I[p[6]] ? '<img alt="" src="' + I[p[6]] + '">' : '') + '</span>';
+      b.querySelector('b').textContent = fa(p[0]);
+      b.querySelector('i').textContent = p[2] ? 'قفسه ' + p[2] : (D.shops[p[1]] || {}).t || '';
+    } else {
+      var sh = D.shops[v];
+      b.dataset.t = sh.t;
+      b.innerHTML = '<span class="txt"><b></b></span><span class="slogo">' + (sh.logo != null && I[sh.logo] ? '<img alt="" src="' + I[sh.logo] + '">' : ICONS.fig['storefront-fill']) + '</span>';
+      b.querySelector('b').textContent = fa(sh.t);
+    }
     return b;
+  }
+  function chipsFill(words) {
+    var old = {};
+    [].forEach.call(qchips.children, function (c) { old[c.dataset.q] = c; });
+    var fresh = [];
+    words.forEach(function (w) {
+      var c = old[w];
+      if (!c) { c = document.createElement('button'); c.className = 'chip qchip lit'; c.dataset.q = w; c.innerHTML = '<span></span>'; c.firstChild.textContent = w; fresh.push(c); }
+      delete old[w];
+      qchips.appendChild(c);
+    });
+    Object.keys(old).forEach(function (k) { old[k].remove(); });
+    return fresh;
   }
   function render(animate) {
     var m = model(input.value);
-    var items = [];
-    m.hist.forEach(function (t) { items.push(['hist', t]); });
-    if (m.hist.length && (m.sugg.length || m.store.length)) items.push(['div', 'a']);
-    m.sugg.forEach(function (t) { items.push(['sugg', t]); });
-    if (m.sugg.length && m.store.length) items.push(['div', 'b']);
-    m.store.forEach(function (t) { items.push(['store', t]); });
+    var items = [['qc', '']];
+    m.prods.forEach(function (i) { items.push(['prod', i]); });
+    if (m.prods.length && m.store.length) items.push(['div', 'a']);
+    m.store.forEach(function (i) { items.push(['store', i]); });
+    var freshChips = chipsFill(m.chips);
 
     var before = {}, old = {};
     [].forEach.call(list.children, function (el) { old[el.dataset.k] = el; before[el.dataset.k] = el.getBoundingClientRect().top; });
@@ -129,9 +159,10 @@
     items.forEach(function (it) {
       var k = it[0] + '|' + it[1], el = old[k];
       if (!el) {
-        if (it[0] === 'div') { el = document.createElement('div'); el.className = 'divider'; el.dataset.k = k; }
+        if (it[0] === 'qc') el = qchips;
+        else if (it[0] === 'div') { el = document.createElement('div'); el.className = 'divider'; el.dataset.k = k; }
         else el = rowNode(it[0], it[1]);
-        fresh.push(el);
+        if (it[0] !== 'qc') fresh.push(el);
       }
       keep[k] = 1;
       list.appendChild(el);                                               /* moves it into order */
@@ -144,41 +175,18 @@
       var dy = (before[k] - el.getBoundingClientRect().top) / scale;
       if (Math.abs(dy) > .5) el.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.25,.8,.3,1)' });
     });
-    fresh.forEach(function (el, i) {
+    freshChips.concat(fresh).forEach(function (el, i) {
       el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
         { duration: 260, delay: Math.min(i, 6) * 22, easing: 'cubic-bezier(.25,.8,.3,1)', fill: 'backwards' });
     });
   }
 
   list.addEventListener('click', function (e) {
-    var row = e.target.closest('.row');
+    if (Date.now() - justDragged < 80) return;
+    var row = e.target.closest('.row, .qchip');
     if (!row) return;
-    if (e.target.closest('.del')) { forget(row); return; }
-    setQuery(row.dataset.t); submit();
+    setQuery(row.dataset.t || row.dataset.q); submit();
   });
-  function forget(row) {
-    var t = row.dataset.t;
-    var done = function () {
-      HISTORY = HISTORY.filter(function (h) { return h !== t; });
-      var chip = document.querySelector('.chip[data-q="' + t + '"]');
-      if (chip) chip.remove();
-      render(true);
-    };
-    if (reduced) return done();
-    /* removal: the row slides out toward the trash and fades, then its slot closes (height + the 16 gap) so the
-       rows below glide up with it; the list then re-renders with FLIP for anything that changes section */
-    row.style.pointerEvents = 'none';
-    row.style.overflow = 'hidden';
-    var h = row.offsetHeight;
-    row.querySelectorAll('.ico, .txt').forEach(function (el) {
-      el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-28px)' }],
-        { duration: 240, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' });
-    });
-    row.querySelector('.del').animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.6) rotate(-12deg)' }],
-      { duration: 200, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
-    row.animate([{ height: h + 'px', marginBottom: '0px' }, { height: '0px', marginBottom: '-16px' }],
-      { duration: 300, delay: 140, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'forwards' }).onfinish = done;
-  }
 
   /* ---------------- states: idle · open (keyboard up) · typing (a query) ---------------- */
   var open = false;
@@ -221,7 +229,7 @@
     if (old) old.remove();
     var c = document.createElement('button');
     c.className = 'chip lit'; c.dataset.q = t;
-    c.innerHTML = (wrap.querySelector('.chip svg') || {}).outerHTML + '<span></span>';
+    c.innerHTML = '<span></span>';
     c.querySelector('span').textContent = t;
     wrap.insertBefore(c, wrap.firstChild);
     while (wrap.children.length > 5) wrap.lastChild.remove();
@@ -253,7 +261,7 @@
   document.querySelector('.content').addEventListener('click', function (e) {
     if (Date.now() - justDragged < 80) return;
     var tile = e.target.closest('.product, .cat');
-    if (tile && tile.dataset.q) searchFor(tile.dataset.q, tile.classList.contains('cat') ? tile.querySelector('.thumb') : tile);
+    if (tile && tile.dataset.q) searchFor(tile.dataset.q, tile);
   });
 
   /* back: leave the search (clear + keyboard down); on the idle page, replay the entrance */
@@ -265,6 +273,7 @@
   });
   document.getElementById('clear').addEventListener('click', function () { hideResults(); setOpen(true); setQuery(''); });
   document.getElementById('mic').addEventListener('click', function () { setOpen(true); });
+  document.getElementById('go').addEventListener('click', function () { if (input.value.trim()) submit(); else setOpen(true); });
 
   /* ---------------- the caret ---------------- */
   /* a hidden mirror of the input measures the shaped text exactly */
@@ -437,6 +446,31 @@
   var res = document.querySelector('.results');
   var tabsEl = res.querySelector('.tabs'), bar = res.querySelector('.tab-bar');
   var aislesEl = res.querySelector('.aisles'), storesEl = res.querySelector('.stores');
+  var vmatchEl = res.querySelector('.vmatch'), noRes = res.querySelector('.noresult');
+  /* products per shop (a vendor card / row only offers shops whose products we captured) */
+  var SHOP_N = {};
+  DATA.products.forEach(function (p) { if (p[7] !== 0) SHOP_N[p[1]] = (SHOP_N[p[1]] || 0) + 1; });
+  /* the typing list's product rows: in-stock production products for what's typed, one per title, with a photo first */
+  function prodFor(q, max) {
+    if (!norm(q)) return [];
+    var seen = {}, out = [], rest = [];
+    lookup(q).forEach(function (i) {
+      var p = DATA.products[i], k = norm(p[0]);
+      if (p[7] === 0 || seen[k]) return; seen[k] = 1;
+      (IMG[p[6]] ? out : rest).push(i);
+    });
+    return out.concat(rest).slice(0, max);
+  }
+  /* shops the query names (Figma «All with Vendor Matches»): production autocomplete's shops, else name matches */
+  function vendorsFor(q) {
+    var nq = norm(q), a = acFor(q), out = [];
+    (a && a.exact ? a.s : []).forEach(function (i) { if (SHOP_N[i] && out.indexOf(i) < 0) out.push(i); });
+    if (nq.length >= 2) DATA.shops.forEach(function (s, i) {
+      if (out.length >= 6 || !SHOP_N[i] || out.indexOf(i) >= 0) return;
+      if ((' ' + norm(s.t)).indexOf(' ' + nq) >= 0) out.push(i);
+    });
+    return out.slice(0, 6);
+  }
   var CART = {};
   var R = { q: '', items: [], tab: '', aisle: '' };
   var FA = '۰۱۲۳۴۵۶۷۸۹';
@@ -463,6 +497,11 @@
       out.push(i);
     });
     out.sort(function (a, b) { return TITLES[a].indexOf(' ' + words[0]) - TITLES[b].indexOf(' ' + words[0]); });
+    if (out.length) return out;
+    /* no product by that name: shops whose name has it (e.g. «سوپرمارکت») → their captured products */
+    var hitShops = {};
+    DATA.shops.forEach(function (s, si) { var n = ' ' + norm(s.t); if (words.every(function (w) { return n.indexOf(' ' + w) >= 0; })) hitShops[si] = 1; });
+    DATA.products.forEach(function (p, i) { if (hitShops[p[1]]) out.push(i); });
     return out;
   }
 
@@ -502,6 +541,8 @@
     bar.animate([{ opacity: 0, transform: (bar.style.getPropertyValue('--bar-x') || 'none') + ' scaleX(0)' }, { opacity: 1, transform: (bar.style.getPropertyValue('--bar-x') || 'none') + ' scaleX(1)' }],
       { duration: 380, delay: 180 + onI * 22, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
     [].forEach.call(aislesEl.children, function (c, i) { if (i < 6) rise(c, .11 + i * .028, 10, .5, .85); });
+    [].forEach.call(vmatchEl.children, function (c, i) { if (i < 3) rise(c, .12 + i * .04, 14, .55, .82); });
+    if (!noRes.hidden) rise(noRes, .08, 16, .55, .85);
     var H = res.clientHeight;
     [].forEach.call(storesEl.children, function (st, k) {
       if (st.offsetTop > H + 40) return;
@@ -520,7 +561,7 @@
     R.items.forEach(function (i) { var at = DATA.shops[DATA.products[i][1]].at; count[at] = (count[at] || 0) + 1; });
     var types = Object.keys(count).sort(function (a, b) { return count[b] - count[a]; });
     R.types = types;
-    R.tab = types[0] || '';                 /* as in Figma: the leading activity type is selected, «همه» sits before it */
+    R.tab = '';                             /* Figma Search «Results / All»: «همه» is selected first */
     R.aisle = '';
     tabsEl.querySelectorAll('.tab').forEach(function (t) { t.remove(); });
     [''].concat(types).forEach(function (at) {
@@ -533,6 +574,8 @@
     var tabsAll = tabsEl.querySelectorAll('.tab');
     tabsAll.forEach(function (t, k) { t.style.setProperty('--j', tabsAll.length - 1 - k); });
     phone.classList.add('show-results');
+    phone.classList.toggle('empty', !R.items.length);
+    noRes.hidden = !!R.items.length;
     res.scrollTop = 0; tabsEl.scrollLeft = 0; lastY = 0; acc = 0; tabsShow();
     nfArm();
     edge();
@@ -541,7 +584,7 @@
     B.searches++; B.filters = 0; B.adds = 0; B.deep = false; B.told = {};
     if (fbOn) { fbFold(true); fbSchedule(1.8); }
   }
-  function hideResults() { phone.classList.remove('show-results'); tabsShow(); edge(); if (typeof nfReset === 'function') nfReset(); }
+  function hideResults() { phone.classList.remove('show-results', 'empty'); tabsShow(); edge(); if (typeof nfReset === 'function') nfReset(); }
 
   function inTab(i) { return !R.tab || DATA.shops[DATA.products[i][1]].at === R.tab; }
   function paint(animate) {
@@ -572,12 +615,10 @@
       by[p[1]].push(i);
     });
     storesEl.innerHTML = '';
-    if (!shops.length) {
-      storesEl.innerHTML = '<div class="res-empty"></div>';
-      storesEl.firstChild.textContent = 'نتیجه‌ای برای «' + R.q + '» پیدا نشد';
-      nf.hidden = true;
-      return;
-    }
+    vmatchEl.innerHTML = '';
+    if (!shops.length) { nf.hidden = true; return; }
+    if (!R.tab && !R.aisle) vendorsFor(R.q).forEach(function (si) { vmatchEl.appendChild(vcardNode(si)); });
+    dragScroll(vmatchEl);
     R.shops = shops;
     shops.forEach(function (si, k) { storesEl.appendChild(storeNode(si, by[si], k % 2 === 1)); });
     nf.hidden = false;
@@ -681,16 +722,24 @@
     mood('happy');
   });
 
+  /* VendorRow (Figma Search 4268:2091): logo 48 · radius 12, title, and one Base/xSmall line —
+     ★ rating · delivery time · delivery fee — with 2px dots (only what production gave for the shop) */
+  function shopLogo(s, terra) {
+    return s.logo != null && IMG[s.logo] ? '<img alt="" src="' + IMG[s.logo] + '">' + sharp(s.lr, 'h_200,w_200/format,webp/quality,q_80') : ICONS.fig['storefront-fill'];
+  }
+  function shopMeta(s) {
+    var m = [];
+    if (s.r) m.push('<span>' + ICONS.fig['star-12'] + fa(s.r) + '</span>');
+    if (s.eta) m.push('<span>' + fa(s.eta) + ' دقیقه</span>');
+    if (s.fee != null) m.push('<span>' + (s.fee ? 'ارسال ' + money(s.fee) + 'ت' : 'ارسال رایگان') + '</span>');
+    return m.join('<span class="dot"></span>');
+  }
   function storeNode(si, items, terra) {
     var s = DATA.shops[si];
     var el = document.createElement('section');
     el.className = 'store' + (terra ? ' terra' : '');
-    var logo = s.logo != null && IMG[s.logo] ? '<img alt="" src="' + IMG[s.logo] + '">' + sharp(s.lr, 'h_200,w_200/format,webp/quality,q_80') : (terra ? ICONS.storeW : ICONS.storeG);
     el.innerHTML =
-      '<div class="store-head"><div class="store-ava">' + logo + '</div><div class="store-info"><h3></h3><div class="meta">' +
-        '<span>' + ICONS.stopwatch + fa(s.eta) + ' دقیقه</span><span class="sep"></span>' +
-        '<span class="fee' + (s.fee ? '' : ' free') + '"><span class="flip">' + ICONS.scooter + '</span><i>' + (s.fee ? money(s.fee) + ICONS.tomanS : 'رایگان') + '</i></span><span class="sep"></span>' +
-        '<span>' + ICONS.star + '<b>' + fa(s.r) + '</b><bdi dir="ltr">(+' + fa(String(s.rc).replace('+', '')) + ')</bdi></span>' +
+      '<div class="store-head"><div class="store-ava">' + shopLogo(s, terra) + '</div><div class="store-info"><h3></h3><div class="meta">' + shopMeta(s) +
       '</div></div></div><div class="cards"></div>';
     el.querySelector('h3').textContent = fa(s.t);
     var cards = el.querySelector('.cards');
@@ -698,6 +747,20 @@
     dragScroll(cards);
     return el;
   }
+  /* VendorCard (4184:10317, compact): 260 wide, white, radius 16, p12; logo 44; title Prominent/xSmall; the same meta */
+  function vcardNode(si) {
+    var s = DATA.shops[si];
+    var b = document.createElement('button');
+    b.className = 'vcard'; b.dataset.q = s.t;
+    b.innerHTML = '<div class="store-info"><h3></h3><div class="meta">' + shopMeta(s) + '</div></div><div class="store-ava">' + shopLogo(s) + '</div>';
+    b.querySelector('h3').textContent = fa(s.t);
+    return b;
+  }
+  vmatchEl.addEventListener('click', function (e) {
+    if (Date.now() - justDragged < 80) return;
+    var c = e.target.closest('.vcard');
+    if (c) { c.animate([{ transform: 'scale(.97)' }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.25,.8,.3,1)' }); setQuery(c.dataset.q); submit(); }
+  });
   /* v6.13 sharper images: the inline thumbnail shows at once; the production CDN's 400px (logos 200px) webp loads on top
      and fades in (no-referrer: the CDN serves it to any page). Offline, the thumbnail simply stays. */
   function sharp(path, proc) {
@@ -800,6 +863,7 @@
 
   /* mouse drag on the carousels, tabs and chips (divided by the frame's scale; ends at the frame's edge) */
   function dragScroll(el) {
+    if (el._drag) return; el._drag = 1;
     var d = null;
     el.addEventListener('pointerdown', function (e) {
       if (e.pointerType !== 'mouse' || e.target.closest('.ctl')) return;
@@ -1048,13 +1112,14 @@
   fbBall.addEventListener('click', function () { if (fbOn && !docked) { fbFold(true); fbSpeak(); } });
 
   /* ---------------- prototype options (top right of the window) ---------------- */
-  var OPT_DEF = { waves: true, logos: true, fixedTabs: false, bot: false };
+  var OPT_DEF = { waves: true, logos: true, aisleChips: false, fixedTabs: false, bot: false };
   var OPT = {};
   try { OPT = JSON.parse(localStorage.getItem('search-opts') || '{}') || {}; } catch (e) { OPT = {}; }
   Object.keys(OPT_DEF).forEach(function (k) { if (typeof OPT[k] !== 'boolean') OPT[k] = OPT_DEF[k]; });
   function applyOpt(k) {
     if (k === 'waves') phone.classList.toggle('no-waves', !OPT.waves);
     if (k === 'logos') phone.classList.toggle('no-logos', !OPT.logos);
+    if (k === 'aisleChips') phone.classList.toggle('aisle-chips', OPT.aisleChips);
     if (k === 'fixedTabs' && OPT.fixedTabs) tabsShow();
     if (k === 'bot') setBot(OPT.bot);
   }

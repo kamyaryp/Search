@@ -1,12 +1,35 @@
-# Search · Suggestions — spec (v6.13)
+# Search · Suggestions — spec (v7.0)
 
 Mirror of the claude.ai project doc `claude/search-suggestions-spec.md` (project «Presentation»), adapted to this
 repo's layout. Keep both in sync when behaviour changes (bump the version, say what the user asked for).
 
 One self-contained page, `index.html` (≈11 MB with the production data), built by `tools/build.py` from `src/`
 (`page.html` template, `page.css`, `app.js`, `orb.js`, `icons.json`, `fonts/`, `assets/`) and `data/`
-(`data.json`, `imgs.json`, `idle.json` — made by `tools/process.py` from a production capture). Three Figma states in one page
-(file `Nq6IgbOViLtD5J3IT4MEEF`, «Kamyar»):
+(`data.json`, `imgs.json`, `idle.json` — made by `tools/process.py` from a production capture).
+
+**v7.0 (user: "the repo's UI is old" — use the Figma file «Search» for the UI, digikalajet.com for content):** the UI
+follows file `FdJLs8M8DTim1XDzoFtePV` («Search»), section 4267:1721 — Discovery 4268:1737, Keyboard Open 4268:1753,
+Autocomplete 4268:1868, Results/All 4268:2012, Results/Supermarket 4268:2047, All with Vendor Matches 4268:2081,
+No Results 4268:2139. Its assets are in `src/assets/figma/` (icons as svg → `ICONS.fig` / `{{ICON:name}}` in the
+template; aisle pictures 168px webp; the empty-cart picture). Where v7.0 differs, it wins over the older sections below:
+- **Search row:** a separate 52px round back button (arrow-right, #f5f5f5, 1px #d6d6d6) left of the field, gap 12;
+  the field holds the magnifier (`#go`: submits, or opens typing when empty), the query, and mic ⇄ ✕ (x-circle-fill #999).
+- **Discovery:** recent chips (no clock icon) → «خریدهای قبلی» → **AisleGrid**: 3 columns, gap 8, 114px tiles,
+  radius 24, #f5f5f5 + 1px #efeeeb, 56px Figma picture, 11/16 label (two lines). The 16 production supermarket shelves,
+  each with the closest Figma aisle picture (`tools/build.py` AISLES; خشکبار… → آجیل, فندک… → دخانیات). Tap → results of that shelf.
+- **Autocomplete:** a row of query chips (history matches, production autocomplete keywords, catalog; ≤ 8), then up to
+  4 product rows (44px photo radius 12, title, «قفسه {aisle}»), a divider, up to 2 vendor rows (42px logo radius 12, or
+  the storefront glyph). No history rows with ✕ any more. Shops: production autocomplete's, else shops whose name has the query.
+- **Results:** «همه» is selected by default. VendorRow head: 48px logo radius 12, name Bold 15, meta 11px black —
+  ★ rating · «N دقیقه» · «ارسال X ت» / «ارسال رایگان» with 2px #bdbdbd dots (production values; missing ones are skipped).
+- **Vendor matches:** a query that matches shop names shows a terra band of 260px vendor cards (logo 44, name 13 bold,
+  same meta) above the carousels, in «همه» only; a card searches that shop. A shop-name query with no product of that
+  name (e.g. «سوپرمارکت») shows those shops' captured products.
+- **No Results:** centred empty-cart picture (87px) + «کالایی پیدا نشد. با نام دیگری جست‌وجو کنید.» (15/24 #525252);
+  no tabs, no end card.
+- **Aisle chips** under the tabs aren't in the new file: hidden by default, back with Options › Aisle chips.
+
+Older Figma states (file `Nq6IgbOViLtD5J3IT4MEEF`, «Kamyar»), kept for what v7.0 doesn't cover:
 - idle: **657:914** ("search - suggestions - compact history chips & categories", 390 × 844);
 - typing: **686:4525** ("Search / Focused / Empty query", the query «پنیر» with the Persian iOS keyboard);
 - results: **693:5729** (the query «پنیر ورقه‌ای کاله»: activity-type tabs, aisle chips, one carousel per shop).
@@ -19,7 +42,8 @@ are the source of truth for the bot moving between places. Don't invent flights.
 **Testing motion:** headless screenshots are too slow to catch frames; pause everything and seek instead —
 `document.getAnimations().forEach(a => { a.pause(); a.currentTime = t })` — and read computed styles / screenshot per t.
 For timer-driven sequences, log computed transform / opacity at intervals. WebGL (the orb) renders headless with
-`--use-gl=swiftshader --enable-unsafe-swiftshader`. `tools/test/smoke.mjs` covers the main flows.
+`--use-gl=swiftshader --enable-unsafe-swiftshader`. `tools/test/smoke.mjs` covers the main flows;
+`tools/test/shots.mjs` saves the seven Figma states at 390 × 844 (`tools/test/out/fig-*.png`) to compare with the file.
 
 **Performance rule (v6.7, user: "laggy"):** animate only transform / opacity on promoted layers (`will-change`);
 no transitions of custom properties or blur radii, no `filter: drop-shadow` on large animating bubbles (use box-shadow).

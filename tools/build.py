@@ -7,10 +7,16 @@
 
 Inlined: the Digikala font, the css-var images, icons, the production data (data/data.json), the inline
 product / logo thumbnails (data/imgs.json), the idle page's photos (data/idle.json), orb.js and app.js."""
-import base64, json, pathlib, sys
+import base64, json, pathlib, re, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
 src, data = root / 'src', root / 'data'
+
+# production supermarket shelves (data.json aisles.supermarket) → Figma shelf image index (Search file, AisleGrid 4239:5283)
+AISLES = [('لبنیات و بستنی', 0), ('تنقلات', 1), ('پک خرید به صرفه', 2), ('پروتئین و تخم\u200cمرغ', 3), ('خواربار و نان', 4),
+          ('نوشیدنی', 5), ('خانه و سبک زندگی', 6), ('چاشنی و افزودنی', 7), ('میوه و سبزیجات تازه', 8), ('کودک و نوزاد', 9),
+          ('آرایشی و بهداشتی', 10), ('کنسرو و غذای\u200cآماده', 11), ('صبحانه', 12), ('شوینده و دستمال', 13),
+          ('خشکبار، شیرینی و دسر', 20), ('فندک و لوازم دخانیات', 21)]
 
 def b64(path, mime): return 'data:%s;base64,%s' % (mime, base64.b64encode(path.read_bytes()).decode())
 def text(path): return path.read_text(encoding='utf-8')
@@ -20,17 +26,22 @@ def build():
     css += ':root{--hl-tile:url(%s);--wave:url(%s);--hl-fill:url(%s)}' % (
         b64(src / 'assets' / 'hl-tile.svg', 'image/svg+xml'), b64(src / 'assets' / 'wave-tile.svg', 'image/svg+xml'),
         b64(src / 'assets' / 'hl-fill.png', 'image/png'))
+    fig = src / 'assets' / 'figma'
+    FI = {f.stem: text(f).strip() for f in sorted(fig.glob('*.svg')) if f.stem != 'wave-border'}
     idle = json.loads(text(data / 'idle.json'))
     prev = ''.join('<button class="thumb product lit" data-q="%s" aria-label="%s"><img src="%s" alt=""></button>' % (q, name, uri)
                    for q, uri, name in idle['prev'])
-    cats = idle['cats'][:10]
-    grid = ''.join('<div class="cat-row">%s</div>' % ''.join(
-        '<button class="cat" data-q="%s"><span class="thumb lit" style="--k:1"><img src="%s" alt=""></span><b>%s</b></button>' % (t, uri, t)
-        for t, uri in cats[r:r + 5]) for r in (0, 5))
+    # «دسته‌بندی‌های پرفروش» (Figma Search 4268:1748 AisleGrid): the production supermarket shelves, in the Figma order,
+    # each with its Figma 3D shelf image (src/assets/figma/aisles/NN.webp, 168px). A tap searches the shelf → its products.
+    cards = ''.join('<button class="cat lit" data-q="%s"><img src="%s" alt=""><b>%s</b></button>' % (t, b64(fig / 'aisles' / ('%02d.webp' % n), 'image/webp'), t)
+                    for t, n in AISLES)
+    grid = '<div class="cat-grid">%s</div>' % cards
     scripts = ('<script>window.ICONS = %s;</script>\n<script>window.DATA = %s;</script>\n<script>window.IMGS = %s;</script>\n'
                '<script>%s</script>\n<script>%s</script>') % (
-        text(src / 'icons.json'), text(data / 'data.json'), text(data / 'imgs.json'), text(src / 'orb.js'), text(src / 'app.js'))
+        text(src / 'icons.json').rstrip()[:-1] + ', "fig": ' + json.dumps(FI) + '}', text(data / 'data.json'), text(data / 'imgs.json'), text(src / 'orb.js'), text(src / 'app.js'))
     page = text(src / 'page.html')
+    page = re.sub(r'\{\{ICON:([\w-]+)\}\}', lambda m: FI[m.group(1)], page)
+    page = page.replace('{{EMPTY}}', b64(fig / 'empty-cart.webp', 'image/webp'))
     for k, v in (('{{CSS}}', css), ('{{PREV}}', prev), ('{{CATS}}', grid), ('{{SCRIPTS}}', scripts)):
         assert page.count(k) == 1, k
         page = page.replace(k, v)

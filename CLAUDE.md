@@ -62,8 +62,11 @@ product photos load from Digikala's CDN (dkstatics-public.digikala.com) over the
   or shops. Capture details and pitfalls: `tools/capture/README.md`.
 
 ## Sources
-- Figma: file `Nq6IgbOViLtD5J3IT4MEEF` («Kamyar») — idle 657:914, typing 686:4525, results 693:5729,
-  search-assistant 541:5696. The Figma MCP (desktop) is set up on this Mac.
+- Figma (UI since v7.0): file `FdJLs8M8DTim1XDzoFtePV` («Search»), section 4267:1721 — Discovery 4268:1737,
+  Keyboard Open 4268:1753, Autocomplete 4268:1868, Results/All 4268:2012, Results/Supermarket 4268:2047,
+  Vendor Matches 4268:2081, No Results 4268:2139. Assets exported to `src/assets/figma/`.
+- Older Figma: file `Nq6IgbOViLtD5J3IT4MEEF` («Kamyar») — idle 657:914, typing 686:4525, results 693:5729,
+  search-assistant 541:5696 (still the source for the assistant bot). The Figma MCP (desktop) is set up on this Mac.
 - Design system storybook «jet-redesign-v7» (alamut) — Counter / ProductCard motion tokens.
 - Orb engine & motion language: `kamyaryp/JT` (presentation teaser).
 
