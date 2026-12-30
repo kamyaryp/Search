@@ -911,7 +911,7 @@
   dragScroll(tabsEl); dragScroll(aislesEl);
 
   /* tabs: hidden by the scroll itself, shown on the first deliberate scroll up.
-     Down: the bar is pushed up 1:1 with the content (k = travelled / its height), glass and tabs thinning as it goes;
+     Down: the bar is pushed up 1:1 with the content (k = travelled / its height), the labels fading as it goes, its ground solid;
      when the scroll pauses mid-way (140 ms) it finishes the hide on its own — or slips back if it barely moved.
      Up: 16px of travel brings it back with the timed glide. Always shown in the first 56px. */
   var lastY = 0, acc = 0, ticking = false, tbK = 0, settleT = 0;
@@ -919,7 +919,6 @@
   function setK(k) {
     tbK = Math.max(0, Math.min(1, k));
     phone.style.setProperty('--tb-k', tbK.toFixed(4));
-    phone.style.setProperty('--tb-fade', Math.max(0, Math.min(1, (tbK - .45) / .45)).toFixed(4));   /* frosted until 45 %, then fades */
     phone.style.setProperty('--tb-tabs', Math.min(1, tbK * 4.3).toFixed(4));
   }
   function tabsShow() { clearTimeout(settleT); phone.classList.remove('tb-track', 'tabs-hidden'); setK(0); }

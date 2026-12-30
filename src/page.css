@@ -378,32 +378,26 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   opacity: 0; transition: opacity .2s var(--ease-io); }
 .scrolled .topglass { opacity: 1; }
 .show-results .topglass, .phone:not(.typing) .topglass { display: none; }   /* idle page: no band behind the search */
-/* in the results ONE glass sits behind the header AND the pinned tab bar (the bar's ::before reaches up by --hdr),
-   so the field and the tabs share a single blurred layer — no seam between two blurs */
+/* in the results ONE solid white ground sits behind the header AND the pinned tab bar (the bar's ::before reaches up by
+   --hdr). It is always there and never fades (v7.5): a glass that faded in / out let the products show through the tabs
+   for a moment at the start of a scroll and when the bar came back. */
 .tabbar::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; top: calc(-1 * var(--hdr)); z-index: -1; pointer-events: none;
-  background: rgba(255, 255, 255, .9); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
-  opacity: 0; transition: opacity .2s var(--ease-io); }
-.scrolled .tabbar::before { opacity: 1; }
+  background: #fff; }
 
 /* ---------- tabs hide on scroll down, come back on a reverse scroll (v6.7) ----------
-   The whole bar — glass, tabs, divider — is one sheet that only moves vertically. app.js sets plain numbers on the
-   phone: --tb-k (0 shown → 1 gone), --tb-fade (the glass), --tb-tabs (the labels). Only TRANSFORM and OPACITY
+   The whole bar — ground, tabs, divider — is one sheet that only moves vertically. app.js sets plain numbers on the
+   phone: --tb-k (0 shown → 1 gone), --tb-tabs (the labels). Only TRANSFORM and OPACITY
    transition, so it all runs on the compositor (v6.6 transitioned the numbers and the blur radius → a main-thread
    repaint of a 24px blur every frame = laggy):
    · following the scroll (tb-track): transform 0.26 s soft ease-out toward where the scroll puts it;
    · finishing a hide: 0.36 s cubic-bezier(.4,0,.2,1);   · showing: 0.46 s long decelerate (the glide the user liked).
-   The glass stays fully frosted for the first 45 % of the travel (by then its lower edge is behind the search field)
-   and only then fades — so a half-transparent blur never sits over the content (the "content visible on the bg" bug). */
+   The ground stays solid all the way: its lower edge slides away behind the search field and the top fade. */
 .tabbar { will-change: transform; transform: translateY(calc(var(--tb-k, 0) * (-1 * var(--hdr) - 56px)));
   transition: transform .46s cubic-bezier(.16, 1, .3, 1); }
-.tabbar::before { will-change: opacity; transition: opacity .3s var(--ease-io); }
-.scrolled .tabbar::before { opacity: calc(1 - var(--tb-fade, 0)); }
 .tabs { opacity: calc(1 - var(--tb-tabs, 0)); transition: opacity .26s cubic-bezier(.2, .8, .2, 1) .08s; }
 .tabs-hidden .tabbar { pointer-events: none; transition: transform .36s cubic-bezier(.4, 0, .2, 1); }
-.tabs-hidden .tabbar::before { transition: opacity .2s linear .12s; }
 .tabs-hidden .tabs { transition: opacity .14s linear; }
 .tb-track .tabbar { transition: transform .26s cubic-bezier(.2, .7, .3, 1); }
-.tb-track .tabbar::before { transition: opacity .2s linear; }
 .tb-track .tabs { transition: opacity .16s linear; }
 
 /* a subtle white fade at the very top so the app bar always has a soft ground (the status bar over content) */

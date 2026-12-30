@@ -1,4 +1,4 @@
-# Search · Suggestions — spec (v7.4)
+# Search · Suggestions — spec (v7.5)
 
 Mirror of the claude.ai project doc `claude/search-suggestions-spec.md` (project «Presentation»), adapted to this
 repo's layout. Keep both in sync when behaviour changes (bump the version, say what the user asked for).
@@ -97,7 +97,7 @@ starts collapsed. Choices persist in `localStorage['search-opts']` (try/catch).
 - **Top fade (v7.2, user: "a bit more fade at the top so the search input reads better on scroll"):** `.topfade`,
   height `--hdr` + 36: solid white down to the field's bottom edge (`--hdr` − 12), then an eased fall-off to 0.
 - **Scroll-edge glass:** white 90 % + blur 24, fades in once content passes under. Typing: `.topglass`. Idle: none.
-  Results: the tab bar's `::before` (top at −`--hdr`).
+  Results: the tab bar's `::before` (top at −`--hdr`), solid white since v7.5 (see «Tab bar ground»).
 - **Search Input**: 52 tall pill, 1px #D6D6D6, inner light, fill #F5F5F5 80 % + blur 5, no shadows. Placeholder
   «جستجوی» + ticker; placeholder disappears at once when text lands.
 
@@ -129,9 +129,12 @@ Reading-order build-in on the presentation's springs: previous page dissolves 0.
 apart, logo pops, first 4 cards follow 35 ms apart. Filter change: shorter rise.
 
 ## Results page (693:5729)
-- Tabs pinned and hide on scroll down (scroll-linked, compositor-only; glass frosted for the first 45 % of travel), come
+- Tabs pinned and hide on scroll down (scroll-linked, compositor-only), come
   back after 16px up (0.46 s glide); Fixed tabs option keeps them. Rejected before: folding into the field, a fixed timed
   slide ("dumb"), early opacity fade ("too fast", showed content through), `@property` + blur-radius transitions ("laggy").
+- **Tab bar ground (v7.5, user: "while scrolling, the content behind is visible for a moment"):** `.tabbar::before` is solid white,
+  always there, behind the header and the tabs; it only moves with the bar and never fades. The glass it replaces (white 90 % +
+  blur 24, fading in / out) showed the products through the tabs until its fade had finished. Don't bring a fading ground back.
 - Tabs: «همه» + activity types by hit count; labels = digikalajet home names (`tools/process.py` LABELS).
 - **Child chips = that activity type's aisles.** Supermarket / all_mart: the product's leaf category mapped to its shop
   **shelf** through the production shelves' leaf titles; other types: the leaf category itself.
