@@ -1,4 +1,4 @@
-# Search · Suggestions — spec (v7.5)
+# Search · Suggestions — spec (v7.6)
 
 Mirror of the claude.ai project doc `claude/search-suggestions-spec.md` (project «Presentation»), adapted to this
 repo's layout. Keep both in sync when behaviour changes (bump the version, say what the user asked for).
@@ -64,7 +64,7 @@ backdrop #dad7d3. ≤ 600px: full screen, unscaled; status bar hidden ≤ 430px 
 starts collapsed. Choices persist in `localStorage['search-opts']` (try/catch).
 1. **Wave patterns** (default on) — off: `.no-waves` hides the terra sections' white scallops (and the end card's).
 2. **Shop logos** (default on) — off: `.no-logos` hides `.store-ava`; title and meta move to the right edge.
-3. **Fixed tabs** (default off) — on: the tab bar never hides on scroll.
+3. **Fixed tabs** (default **on** since v7.6, user's choice) — on: the tab bar never hides on scroll; off: it hides on the way down.
 4. **Assistant bot** (default off) — see «Floating assistant bot».
 
 ## Floating assistant bot (option; v6.5 → v6.12)
@@ -129,8 +129,8 @@ Reading-order build-in on the presentation's springs: previous page dissolves 0.
 apart, logo pops, first 4 cards follow 35 ms apart. Filter change: shorter rise.
 
 ## Results page (693:5729)
-- Tabs pinned and hide on scroll down (scroll-linked, compositor-only), come
-  back after 16px up (0.46 s glide); Fixed tabs option keeps them. Rejected before: folding into the field, a fixed timed
+- Tabs pinned and always visible (Fixed tabs, default). With the option off they hide on scroll down (scroll-linked, compositor-only), come
+  back after 16px up (0.46 s glide). Rejected before: folding into the field, a fixed timed
   slide ("dumb"), early opacity fade ("too fast", showed content through), `@property` + blur-radius transitions ("laggy").
 - **Tab bar ground (v7.5, user: "while scrolling, the content behind is visible for a moment"):** `.tabbar::before` is solid white,
   always there, behind the header and the tabs; it only moves with the bar and never fades. The glass it replaces (white 90 % +

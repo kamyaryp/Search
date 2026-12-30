@@ -3035,7 +3035,7 @@ function createOrb(host, opts = {}) {
   fbBall.addEventListener('click', function () { if (fbOn && !docked) { fbFold(true); fbSpeak(); } });
 
   /* ---------------- prototype options (top right of the window) ---------------- */
-  var OPT_DEF = { waves: true, logos: true, aisleChips: false, fixedTabs: false, bot: false };
+  var OPT_DEF = { waves: true, logos: true, aisleChips: false, fixedTabs: true, bot: false };
   var OPT = {};
   try { OPT = JSON.parse(localStorage.getItem('search-opts') || '{}') || {}; } catch (e) { OPT = {}; }
   Object.keys(OPT_DEF).forEach(function (k) { if (typeof OPT[k] !== 'boolean') OPT[k] = OPT_DEF[k]; });

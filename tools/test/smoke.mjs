@@ -62,14 +62,19 @@ ok(a.has && a.n === '1', 'still there after searching again');
 await p.click('.store .ctl .inc'); await p.waitForTimeout(700); await p.click('.store .ctl .dec'); await p.waitForTimeout(700); a = await acts();
 ok(!a.has && a.all === a.w && a.go === 'hidden', 'removed: back to «مشاهده همه» alone');
 
-console.log('tabs hide on scroll down, come back on scroll up');
+console.log('tabs stay while scrolling (Fixed tabs, default); with it off they hide on scroll down, come back on scroll up');
 const ground = () => p.evaluate(() => { const s = getComputedStyle(document.querySelector('.tabbar'), '::before'); return s.opacity + ' ' + s.backgroundColor; });
 await p.evaluate(() => { document.querySelector('.results').scrollTop = 30; }); await p.waitForTimeout(30);
 ok(await ground() === '1 rgb(255, 255, 255)', 'the ground under the tabs is solid white from the first moment of a scroll');
 await p.evaluate(() => { document.querySelector('.results').scrollTop = 400; }); await p.waitForTimeout(900);
+ok(await p.evaluate(() => !document.querySelector('.phone').classList.contains('tabs-hidden') && document.querySelector('input[data-opt="fixedTabs"]').checked), 'Fixed tabs is on by default: still there after scrolling down');
+await p.click('.opt:has(input[data-opt="fixedTabs"])');
+await p.evaluate(() => { document.querySelector('.results').scrollTop = 0; }); await p.waitForTimeout(300);
+await p.evaluate(() => { document.querySelector('.results').scrollTop = 400; }); await p.waitForTimeout(900);
 ok(await p.evaluate(() => document.querySelector('.phone').classList.contains('tabs-hidden')), 'hidden after scrolling down');
 await p.evaluate(() => { document.querySelector('.results').scrollTop = 300; }); await p.waitForTimeout(700);
 ok(await p.evaluate(() => !document.querySelector('.phone').classList.contains('tabs-hidden')), 'shown after scrolling up');
+await p.click('.opt:has(input[data-opt="fixedTabs"])');
 
 console.log('assistant bot hand-off (Options › Assistant bot)');
 await p.click('.opt:has(input[data-opt="bot"])'); await p.waitForTimeout(1500);
