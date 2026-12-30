@@ -153,6 +153,7 @@ apart, logo pops, first 4 cards follow 35 ms apart. Filter change: shorter rise.
   no icon, label centred; the count is a white 24px badge in the pill's left end, concentric with it: 10px from the left,
   top and bottom — user's request; it counts all this shop's items, also from earlier searches) + «مشاهده همه» (ghost, left), half each. «مشاهده همه» shrinks to its half and uncovers «ادامه خرید» (smart ease,
   0.4 s); the count rolls like the counter's. Hover 4 % black; pressed grows 2px per side (400 ms, the file's bezier).
+  Ghost's inner light lies over the stroke too (user, Figma 41:326): the #D6D6D6 line reads ≈ #EDEDED at the top, #DADADA at the bottom.
   **Neither button leads anywhere yet:** the prototype has no shop, see-all or basket page.
 - **Fixed rule (user): the flow is shop-first — in the product, «+» on a result opens the shop page.** The prototype has no shop
   page, so its counter still counts in place; that stands for the state after coming back from the shop.
