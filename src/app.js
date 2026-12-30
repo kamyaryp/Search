@@ -753,7 +753,7 @@
   /* v7.4 — under each carousel, the design system's ButtonGroup (Components 95:3443: medium, full width):
      nothing from this shop in the basket → «مشاهده همه» (ghost); something → «ادامه خرید» (primary, with the count) + «مشاهده همه». */
   function actsHTML() {
-    return '<div class="sact"><button class="btn go"><span class="btn-in">' + ICONS.fig['basket-fill'] + '<span class="lbl">ادامه خرید</span><span class="n"></span></span></button>' +
+    return '<div class="sact"><button class="btn go"><span class="btn-in"><span class="lbl">ادامه خرید</span></span><span class="n"></span></button>' +
       '<button class="btn ghost all"><span class="btn-in"><span class="lbl">مشاهده همه</span></span></button></div>';
   }
   function shopQty(si) {                                    /* everything of this shop in the basket, also from earlier searches */

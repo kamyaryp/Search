@@ -491,8 +491,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   transition: opacity .2s var(--ease-io), transform var(--m-smart-d) var(--m-smart-e), visibility 0s .2s; }
 .sact.has .all { width: calc(50% - 6px); }
 .sact.has .go { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
-.sact .n { position: relative; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: #fff; color: var(--brand); overflow: hidden;
-  font: 700 13px/20px "Digikala", system-ui, sans-serif; text-align: center; }
+/* the count sits in the pill's left end, concentric with it: 10 from the left = 10 above and below */
+.sact .n { position: absolute; left: 10px; top: 10px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px; background: #fff; color: var(--brand); overflow: hidden;
+  font: 700 13px/24px "Digikala", system-ui, sans-serif; text-align: center; }
 .sact .n b { display: block; font-weight: 700; }
 .sact .n b.out { position: absolute; inset: 0; }
 
