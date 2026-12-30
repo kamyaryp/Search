@@ -741,12 +741,36 @@
     el.className = 'store' + (terra ? ' terra' : '');
     el.innerHTML =
       '<div class="store-head"><div class="store-ava">' + shopLogo(s, terra) + '</div><div class="store-info"><h3></h3><div class="meta">' + shopMeta(s) +
-      '</div></div></div><div class="cards"></div>';
+      '</div></div></div><div class="cards"></div>' + actsHTML();
+    el.dataset.si = si;
     el.querySelector('h3').textContent = fa(s.t);
     var cards = el.querySelector('.cards');
     items.slice(0, 16).forEach(function (i) { cards.appendChild(cardNode(i)); });
     dragScroll(cards);
+    syncActs(el, false);
     return el;
+  }
+  /* v7.4 — under each carousel, the design system's ButtonGroup (Components 95:3443: medium, full width):
+     nothing from this shop in the basket → «مشاهده همه» (ghost); something → «ادامه خرید» (primary, with the count) + «مشاهده همه». */
+  function actsHTML() {
+    return '<div class="sact"><button class="btn go"><span class="btn-in">' + ICONS.fig['basket-fill'] + '<span class="lbl">ادامه خرید</span><span class="n"></span></span></button>' +
+      '<button class="btn ghost all"><span class="btn-in"><span class="lbl">مشاهده همه</span></span></button></div>';
+  }
+  function shopQty(si) {                                    /* everything of this shop in the basket, also from earlier searches */
+    return Object.keys(CART).reduce(function (n, i) { return n + (DATA.products[i][1] === si ? CART[i] : 0); }, 0);
+  }
+  function syncActs(el, animate) {
+    var q = shopQty(+el.dataset.si), box = el.querySelector('.sact'), go = box.querySelector('.go'), n = go.querySelector('.n');
+    var was = +(n.dataset.q || 0);
+    box.classList.toggle('has', q > 0);
+    go.disabled = !q;
+    n.dataset.q = q;
+    if (!q || q === was) return;                            /* on the way out it keeps its last number */
+    go.setAttribute('aria-label', 'ادامه خرید، ' + fa(q) + ' کالا در سبد');
+    if (animate && was && !reduced) {
+      var dir = q > was ? 'up' : 'down';
+      n.innerHTML = '<b class="out out-' + dir + '">' + fa(was) + '</b><b class="in-' + dir + '">' + fa(q) + '</b>';
+    } else n.innerHTML = '<b>' + fa(q) + '</b>';
   }
   /* VendorCard (4184:10317, compact): 260 wide, white, radius 16, p12; logo 44; title Prominent/xSmall; the same meta */
   function vcardNode(si) {
@@ -840,6 +864,7 @@
     if (next) arm(ctl); else clearTimeout(ctl._t);
     /* the same product in other carousels follows, closed */
     document.querySelectorAll('.card[data-i="' + i + '"] .ctl').forEach(function (c) { if (c !== ctl) setCtl(c, next, false); });
+    syncActs(card.closest('.store'), true);
   });
 
   tabsEl.addEventListener('click', function (e) {

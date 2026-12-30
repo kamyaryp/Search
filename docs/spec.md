@@ -1,4 +1,4 @@
-# Search · Suggestions — spec (v7.3)
+# Search · Suggestions — spec (v7.4)
 
 Mirror of the claude.ai project doc `claude/search-suggestions-spec.md` (project «Presentation»), adapted to this
 repo's layout. Keep both in sync when behaviour changes (bump the version, say what the user asked for).
@@ -143,6 +143,16 @@ apart, logo pops, first 4 cards follow 35 ms apart. Filter change: shorter rise.
   Product path `p[8]`, logo path `shop.lr`, CDN root `DATA.cdn`.
 - **Overscroll (v7.3, user: "its bottom shouldn't turn white"):** the results scroller's own background is white in its
   upper half and terra in its lower half, so the elastic bounce under the end card stays terra (white in the empty state).
+- **Shop actions (v7.4, user: "the previous design had «ادامه خرید» and «مشاهده همه» when something from the shop was in the
+  basket, and only «مشاهده همه» when not; use the new design system"):** under every carousel, the design system's
+  ButtonGroup (Components `cS9U9qcCJZGv2RdBE5iNUr`, 95:3443: medium, full width, px16, gap 12) of Buttons 41:150 (44 tall, pill,
+  Medium 15/24). Nothing from the shop in the basket → «مشاهده همه» (ghost). Something → «ادامه خرید» (primary, right,
+  basket-fill 24 as in the Jet home prototype, white count pill = quantity of all this shop's items, also from earlier
+  searches) + «مشاهده همه» (ghost, left), half each. «مشاهده همه» shrinks to its half and uncovers «ادامه خرید» (smart ease,
+  0.4 s); the count rolls like the counter's. Hover 4 % black; pressed grows 2px per side (400 ms, the file's bezier).
+  **Neither button leads anywhere yet:** the prototype has no shop, see-all or basket page.
+- **Fixed rule (user): the flow is shop-first — in the product, «+» on a result opens the shop page.** The prototype has no shop
+  page, so its counter still counts in place; that stands for the state after coming back from the shop.
 - Counter = the design-system Counter (float). End card «چیزی که میخواستی رو پیدا نکردی؟» + «جستجوی هوشمند» (→ jet-it)
   with the hand-off above when the bot option is on.
 

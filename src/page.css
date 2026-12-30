@@ -429,8 +429,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* store carousels (699:26700) */
 .stores { display: flex; flex-direction: column; }
 .store { position: relative; padding: 0 0 16px; background: var(--surface-primary); }
-.store.terra { background: #f6f4f1; padding: 0; }
-.store.terra .cards { padding-bottom: 16px; }
+.store.terra { background: #f6f4f1; padding: 0 0 16px; }
 .store.terra::before {               /* «pattern frame»: the white scallops at the top */
   content: ""; display: block; height: 3px; background: #fff; margin-bottom: 0;
   -webkit-mask: var(--wave) repeat-x 175.24px -1.56px / 39.52px 4.56px; mask: var(--wave) repeat-x 175.24px -1.56px / 39.52px 4.56px;
@@ -469,6 +468,33 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .cards { display: flex; gap: 12px; padding: 8px 16px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; cursor: grab; }
 .cards.dragging { cursor: grabbing; }
 .cards.dragging .card { pointer-events: none; }
+
+/* Button (Components 41:150, v1.1.0) — medium pill: 44 tall, p 8 + 8 around the label, Base/Medium 15/24, icon 24.
+   Pressed is 2px larger on every side (48), 400 ms on the file's bezier: only the ground grows, the label stays. */
+.btn { position: relative; height: 44px; border-radius: 999px; font: 500 15px/24px "Digikala", system-ui, sans-serif; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.btn::before { content: ""; position: absolute; inset: 0; border-radius: 999px; background: var(--brand); transition: inset var(--m-press-d) var(--m-press-e); }
+.btn.ghost::before { background: var(--surface-secondary); box-shadow: inset 0 0 0 1px var(--border-secondary), var(--inner-light); }
+.btn:active::before { inset: -2px; }
+@media (hover: hover) {
+  .btn:hover::before { background-image: linear-gradient(rgba(0,0,0,.04), rgba(0,0,0,.04)); }
+}
+.btn:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+.btn-in { position: relative; display: flex; align-items: center; justify-content: center; height: 100%; padding: 0 8px; }
+.btn-in svg { display: block; flex: none; }
+.btn .lbl { padding: 0 8px; }
+/* the shop's actions = ButtonGroup (95:3443), full width: px16, gap 12. «ادامه خرید» lies under «مشاهده همه», which
+   shrinks to its half and uncovers it (the counter's own technique and ease). */
+.sact { position: relative; height: 44px; margin: 8px 16px 0; isolation: isolate; }
+.sact .btn { position: absolute; top: 0; }
+.sact .all { left: 0; width: 100%; z-index: 1; transition: width var(--m-smart-d) var(--m-smart-e); }
+.sact .go { right: 0; width: calc(50% - 6px); color: #fff; opacity: 0; visibility: hidden; transform: scale(.92);
+  transition: opacity .2s var(--ease-io), transform var(--m-smart-d) var(--m-smart-e), visibility 0s .2s; }
+.sact.has .all { width: calc(50% - 6px); }
+.sact.has .go { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.sact .n { position: relative; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: #fff; color: var(--brand); overflow: hidden;
+  font: 700 13px/20px "Digikala", system-ui, sans-serif; text-align: center; }
+.sact .n b { display: block; font-weight: 700; }
+.sact .n b.out { position: absolute; inset: 0; }
 
 /* ProductCard (311:14182) */
 .card { flex: none; width: 128px; display: flex; flex-direction: column; gap: 8px; }
@@ -561,10 +587,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 @keyframes roll-out-up { to { opacity: 0; visibility: hidden; transform: translateY(-100%); } }
 @keyframes roll-in-down { 0% { opacity: 0; transform: translateY(-100%); } }
 @keyframes roll-out-down { to { opacity: 0; visibility: hidden; transform: translateY(100%); } }
-.ctl .qty b.in-up { animation: roll-in-up var(--m-smart-d) var(--m-smart-e) both; }
-.ctl .qty b.out-up { animation: roll-out-up var(--m-smart-d) var(--m-smart-e) both; }
-.ctl .qty b.in-down { animation: roll-in-down var(--m-smart-d) var(--m-smart-e) both; }
-.ctl .qty b.out-down { animation: roll-out-down var(--m-smart-d) var(--m-smart-e) both; }
+.ctl .qty b.in-up, .sact .n b.in-up { animation: roll-in-up var(--m-smart-d) var(--m-smart-e) both; }
+.ctl .qty b.out-up, .sact .n b.out-up { animation: roll-out-up var(--m-smart-d) var(--m-smart-e) both; }
+.ctl .qty b.in-down, .sact .n b.in-down { animation: roll-in-down var(--m-smart-d) var(--m-smart-e) both; }
+.ctl .qty b.out-down, .sact .n b.out-down { animation: roll-out-down var(--m-smart-d) var(--m-smart-e) both; }
 
 /* Search / No Results (4268:2139): only the header; the empty-cart artwork (96, art 87) + Base/Medium secondary, 200 wide,
    centred in the page */

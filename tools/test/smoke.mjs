@@ -50,6 +50,18 @@ await p.evaluate(() => { SEARCH.setQuery('ماست'); SEARCH.submit(); }); await
 ok(await p.evaluate(() => document.querySelector('.noresult').hidden), 'empty state goes with results');
 await shot('results');
 
+console.log('shop actions («ادامه خرید» / «مشاهده همه»)');
+const acts = () => p.evaluate(() => { const s = document.querySelector('.store .sact'); return { has: s.classList.contains('has'), all: s.querySelector('.all').offsetWidth, w: s.offsetWidth, go: getComputedStyle(s.querySelector('.go')).visibility, n: s.querySelector('.n').dataset.q }; });
+let a = await acts();
+ok(!a.has && a.all === a.w && a.go === 'hidden', 'nothing from the shop: only «مشاهده همه», full width');
+await p.click('.store .ctl .inc'); await p.waitForTimeout(700); a = await acts();
+ok(a.has && a.all < a.w / 2 && a.go === 'visible' && a.n === '1', 'one added: «ادامه خرید» (۱) next to it');
+await shot('shop-actions');
+await p.evaluate(() => { SEARCH.setQuery('ماست'); SEARCH.submit(); }); await p.waitForTimeout(1200); a = await acts();
+ok(a.has && a.n === '1', 'still there after searching again');
+await p.click('.store .ctl .inc'); await p.waitForTimeout(700); await p.click('.store .ctl .dec'); await p.waitForTimeout(700); a = await acts();
+ok(!a.has && a.all === a.w && a.go === 'hidden', 'removed: back to «مشاهده همه» alone');
+
 console.log('tabs hide on scroll down, come back on scroll up');
 await p.evaluate(() => { document.querySelector('.results').scrollTop = 400; }); await p.waitForTimeout(900);
 ok(await p.evaluate(() => document.querySelector('.phone').classList.contains('tabs-hidden')), 'hidden after scrolling down');
